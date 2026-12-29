@@ -24,11 +24,11 @@ type EntryDialogProps = {
 const buildSchema = (types: EntryType[], timed: boolean) =>
     z
         .object({
-            date: z.string().min(1, "Informe a data"),
-            typeId: z.string().min(1, "Escolha o tipo"),
-            hours: z.string(),
-            startsAt: z.string(),
-            endsAt: z.string(),
+            date: z.string().min(1, "Informe a data").max(10),
+            typeId: z.string().min(1, "Escolha o tipo").max(36),
+            hours: z.string().max(10),
+            startsAt: z.string().max(5),
+            endsAt: z.string().max(5),
             note: z.string().trim().max(500, "Máximo de 500 caracteres"),
         })
         .superRefine((values, ctx) => {
@@ -116,6 +116,7 @@ export function EntryDialog({ collaboratorId, types, entry, onClose }: EntryDial
                 <FormTextField
                     control={form.control}
                     name="hours"
+                    maxLength={10}
                     label="Horas (negativo desconta)"
                     placeholder="-1,5"
                     inputMode="text"

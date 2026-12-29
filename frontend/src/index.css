@@ -122,6 +122,18 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* monitor grande: tudo é medido em rem, então aumentar a base amplia o app inteiro na mesma proporção */
+@media (min-width: 1920px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 125%;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

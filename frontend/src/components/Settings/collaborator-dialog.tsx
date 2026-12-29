@@ -19,9 +19,12 @@ const statusLabels = { active: "Ativo", inactive: "Inativo" }
 const schema = z.object({
     name: z.string().trim().min(1, "Informe o nome").max(80),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use o formato #AABBCC"),
-    opening: z.string().refine((v) => hoursToMinutes(v) !== null, "Número inválido"),
+    opening: z
+        .string()
+        .max(10)
+        .refine((v) => hoursToMinutes(v) !== null, "Número inválido"),
     status: z.enum(["active", "inactive"]),
-    offDays: z.array(z.number()),
+    offDays: z.array(z.number().int().min(0).max(6)).max(7),
 })
 
 export function CollaboratorDialog({ person, onClose }: { person: Collaborator | null; onClose: () => void }) {
@@ -51,9 +54,9 @@ export function CollaboratorDialog({ person, onClose }: { person: Collaborator |
             })}
         >
             {person ? <AvatarField person={person} /> : null}
-            <FormTextField control={form.control} name="name" label="Nome" />
+            <FormTextField control={form.control} name="name" maxLength={80} label="Nome" />
             <FormColorField control={form.control} name="color" label="Cor" />
-            <FormTextField control={form.control} name="opening" label="Saldo inicial (horas)" />
+            <FormTextField control={form.control} name="opening" maxLength={10} label="Saldo inicial (horas)" />
             <Controller
                 control={form.control}
                 name="offDays"

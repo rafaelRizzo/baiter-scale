@@ -7,7 +7,7 @@ import { FormDialog } from "@/components/shared/dialogs/form-dialog"
 import { useAuth } from "@/hooks/use-auth"
 
 const schema = z.object({
-    currentPassword: z.string().min(1, "Informe a senha atual"),
+    currentPassword: z.string().min(1, "Informe a senha atual").max(128),
     newPassword: z.string().min(8, "Mínimo de 8 caracteres").max(128),
 })
 

@@ -419,3 +419,17 @@ describe.skipIf(!existsSync(assets))('cache do site', () => {
         expect(JSON.parse(gunzipSync(list.rawPayload).toString()).success).toBe(true)
     })
 })
+
+describe('limites de tamanho', () => {
+    test('texto ou lista acima do teto é recusado', async () => {
+        const post = async (url: string, payload: object) =>
+            (await app.inject({ method: 'POST', url, cookies: adminSession, payload })).statusCode
+        const person = { name: 'x'.repeat(81), color: '#000000', openingMinutes: 0 }
+        expect(await post('/api/v1/collaborators', person)).toBe(400)
+        const entry = { collaboratorId: personId('Ana'), date: '2026-12-28', typeId: null, note: 'x'.repeat(501) }
+        expect(await post('/api/v1/entries', entry)).toBe(400)
+        const hour = { day: 'sunday', startsAt: '09:00', endsAt: '12:00' }
+        const hours = { method: 'PUT' as const, url: '/api/v1/settings/hours', cookies: adminSession }
+        expect((await app.inject({ ...hours, payload: { hours: Array(8).fill(hour) } })).statusCode).toBe(400)
+    })
+})

@@ -25,14 +25,14 @@ const CUSTOM = "custom"
 const buildSchema = (mode: "work" | "off", editing: boolean) =>
     z
         .object({
-            date: z.string().min(1, "Informe a data"),
+            date: z.string().min(1, "Informe a data").max(10),
             type: z.enum(["saturday", "holiday", "custom", "on_call"]),
-            collaboratorId: z.string(),
+            collaboratorId: z.string().max(36),
             // sobre aviso novo aceita várias pessoas, na ordem dos horários
-            people: z.array(z.string()),
-            hoursTypeId: z.string(),
-            startsAt: z.string(),
-            endsAt: z.string(),
+            people: z.array(z.string().max(36)).max(50),
+            hoursTypeId: z.string().max(36),
+            startsAt: z.string().max(5),
+            endsAt: z.string().max(5),
             note: z.string().trim().max(500, "Máximo de 500 caracteres"),
         })
         .superRefine((values, ctx) => {

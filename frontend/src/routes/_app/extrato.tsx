@@ -23,8 +23,8 @@ import { formatDate, formatDays, formatDelta, formatHours } from "@/lib/format"
 export const Route = createFileRoute("/_app/extrato")({
     // filtros no endereço: recarregar, voltar e compartilhar mantêm a mesma visão
     validateSearch: z.object({
-        c: z.string().optional(),
-        tipo: z.string().optional(),
+        c: z.string().max(36).optional().catch(undefined),
+        tipo: z.string().max(36).optional().catch(undefined),
         de: z.iso.date().optional().catch(undefined),
         ate: z.iso.date().optional().catch(undefined),
         // vindo do aviso do Painel: já abre o lançamento sem tipo

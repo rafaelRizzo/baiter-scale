@@ -17,7 +17,7 @@ export const Route = createFileRoute("/setup")({
 
 const schema = z
     .object({
-        code: z.string().min(1, "Informe o código"),
+        code: z.string().min(1, "Informe o código").max(128),
         name: z.string().trim().min(1, "Informe o nome").max(80),
         login: z
             .string()
@@ -25,7 +25,7 @@ const schema = z
             .toLowerCase()
             .regex(/^[a-z0-9._-]{3,60}$/, "De 3 a 60 letras sem acento, números, ponto ou traço"),
         password: z.string().min(8, "Mínimo de 8 caracteres").max(128),
-        confirmation: z.string(),
+        confirmation: z.string().max(128),
     })
     .refine((v) => v.password === v.confirmation, { path: ["confirmation"], message: "As senhas não conferem" })
 
@@ -53,8 +53,14 @@ function SetupPage() {
                         <p className="text-muted-foreground text-sm">Crie o super admin</p>
                     </div>
                     <FormTextField control={form.control} name="code" label="Código de instalação" type="password" />
-                    <FormTextField control={form.control} name="name" label="Nome" autoComplete="name" />
-                    <FormTextField control={form.control} name="login" label="Usuário" autoComplete="username" />
+                    <FormTextField control={form.control} name="name" maxLength={80} label="Nome" autoComplete="name" />
+                    <FormTextField
+                        control={form.control}
+                        name="login"
+                        maxLength={60}
+                        label="Usuário"
+                        autoComplete="username"
+                    />
                     <FormTextField
                         control={form.control}
                         name="password"

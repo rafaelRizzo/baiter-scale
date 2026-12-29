@@ -35,8 +35,8 @@ export const onCallRangesFor = (
 const personRange = (from: string, to: string) =>
     z
         .object({
-            startsAt: z.string().min(1, "Informe o início"),
-            endsAt: z.string().min(1, "Informe o fim"),
+            startsAt: z.string().min(1, "Informe o início").max(5),
+            endsAt: z.string().min(1, "Informe o fim").max(5),
         })
         .superRefine(({ startsAt, endsAt }, ctx) => {
             const issue = (message: string) => ctx.addIssue({ code: "custom", message })

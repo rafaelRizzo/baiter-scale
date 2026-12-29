@@ -40,12 +40,11 @@ function DashboardPage() {
     // sem nada pela frente, mostra os últimos para não esconder quem trabalhou
     const listed = upcoming.length ? upcoming : shifts.slice(-5).reverse()
 
-    // ocupa a altura da janela para a última linha fechar a tela
     return (
-        <div className="mx-auto flex max-w-6xl flex-col md:min-h-[calc(100svh-2rem)]">
+        <div className="mx-auto max-w-6xl 2xl:max-w-[96rem]">
             <PageHeader title={`Olá, ${user?.name ?? ""}`} />
 
-            <div className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 {isLoading ? <Skeleton className="h-40 w-full" /> : null}
                 {isSuccess && !active.length ? (
                     <ListEmpty
@@ -127,7 +126,7 @@ function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="grid flex-1 gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 lg:grid-cols-3">
                     <div className="flex flex-col gap-4">
                         <OnCallHero shifts={shifts} collaborators={collaborators} timeOff={timeOff} />
                         <HolidayHero

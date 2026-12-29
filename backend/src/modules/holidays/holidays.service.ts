@@ -16,7 +16,10 @@ const LOCAL = [
     { day: '12-08', name: 'Nossa Senhora Imaculada Conceição', scope: 'municipal' },
 ] as const
 
-const apiSchema = z.array(z.object({ date: z.iso.date(), name: z.string().min(1) })).min(1)
+const apiSchema = z
+    .array(z.object({ date: z.iso.date(), name: z.string().min(1).max(120) }))
+    .min(1)
+    .max(100)
 
 export const mergeHolidays = (year: number, national: { date: string; name: string }[]) => {
     const byDate = new Map<string, Holiday>()
