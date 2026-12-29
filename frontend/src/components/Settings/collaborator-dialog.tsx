@@ -22,7 +22,8 @@ const schema = z.object({
     opening: z
         .string()
         .max(10)
-        .refine((v) => hoursToMinutes(v) !== null, "Número inválido"),
+        .refine((v) => hoursToMinutes(v) !== null, "Número inválido")
+        .refine((v) => Math.abs(hoursToMinutes(v) ?? 0) <= 100_000, "Máximo de 1.666 horas"),
     status: z.enum(["active", "inactive"]),
     offDays: z.array(z.number().int().min(0).max(6)).max(7),
 })

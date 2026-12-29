@@ -1,8 +1,8 @@
 // Colaboradores e saldos.
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import type { z } from 'zod'
 import { db } from '../../db/client'
-import { avatars, collaborators, entries } from '../../db/schema'
+import { avatars, collaborators, entries, shifts, users } from '../../db/schema'
 import { AppError } from '../../lib/app-error'
 import { balances, today } from '../../lib/balance'
 import { rethrowUniqueConflict } from '../../lib/errors'
@@ -60,6 +60,21 @@ export const updateCollaborator = (id: string, input: z.infer<typeof updateColla
     } catch (error) {
         rethrowUniqueConflict(error, 'Já existe um colaborador com esse nome')
     }
+}
+
+// apaga o histórico junto (a foto sai em cascata). O acesso de colaborador sai também;
+// o de administrador só perde o vínculo, para ninguém apagar quem cuida do sistema
+export const deleteCollaborator = (id: string) => {
+    requireCollaborator(id)
+    db.transaction((tx) => {
+        tx.delete(users)
+            .where(and(eq(users.collaboratorId, id), eq(users.role, 'collaborator')))
+            .run()
+        tx.update(users).set({ collaboratorId: null }).where(eq(users.collaboratorId, id)).run()
+        tx.delete(entries).where(eq(entries.collaboratorId, id)).run()
+        tx.delete(shifts).where(eq(shifts.collaboratorId, id)).run()
+        tx.delete(collaborators).where(eq(collaborators.id, id)).run()
+    })
 }
 
 export const AVATAR_MAX_BYTES = 10 * 1024 * 1024

@@ -39,8 +39,11 @@ const buildSchema = (types: EntryType[], timed: boolean) =>
                 }
                 return
             }
-            if (!hoursToMinutes(values.hours)) {
+            const minutes = hoursToMinutes(values.hours)
+            if (!minutes) {
                 ctx.addIssue({ code: "custom", path: ["hours"], message: "Informe as horas, ex: -1,5" })
+            } else if (Math.abs(minutes) > 100_000) {
+                ctx.addIssue({ code: "custom", path: ["hours"], message: "Máximo de 1.666 horas" })
             }
             if (!values.note) ctx.addIssue({ code: "custom", path: ["note"], message: "Explique o ajuste" })
         })

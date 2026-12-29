@@ -20,6 +20,7 @@ Um serviço só: o backend (Bun + Fastify) entrega a API em `/api/v1` e o site j
 | Ver escala e folgas fixas | sim | sim | sim | pelo link público |
 | Ver saldos | todos | todos | todos | não |
 | Ver extrato | todos | todos | só o próprio | não |
+| Apagar colaborador e o histórico | sim | não | não | não |
 | Ver observação da escala | sim | sim | não | não |
 | Enviar, trocar ou remover foto | sim | sim | não | não |
 | Ver fotos | sim | sim | sim | pelo link público |

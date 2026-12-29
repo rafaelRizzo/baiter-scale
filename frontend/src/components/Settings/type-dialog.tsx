@@ -14,7 +14,8 @@ const schema = z.object({
     hours: z
         .string()
         .max(10)
-        .refine((v) => !v.trim() || hoursToMinutes(v) !== null, "Número inválido"),
+        .refine((v) => !v.trim() || hoursToMinutes(v) !== null, "Número inválido")
+        .refine((v) => Math.abs(hoursToMinutes(v) ?? 0) <= 10_000, "Máximo de 166 horas"),
 })
 
 export function TypeDialog({ type, onClose }: { type: EntryType | null; onClose: () => void }) {

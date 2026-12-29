@@ -433,3 +433,27 @@ describe('limites de tamanho', () => {
         expect((await app.inject({ ...hours, payload: { hours: Array(8).fill(hour) } })).statusCode).toBe(400)
     })
 })
+
+describe('mensagens de erro', () => {
+    test('vêm em português, sem termo técnico', async () => {
+        const payload = { name: 'x'.repeat(81), color: '#000000', openingMinutes: 200_000 }
+        const res = await app.inject({ method: 'POST', url: '/api/v1/collaborators', cookies: adminSession, payload })
+        expect(res.json().errors.map((e: { message: string }) => e.message)).toEqual([
+            'Máximo de 80 caracteres',
+            'Valor alto demais',
+        ])
+    })
+})
+
+describe('apagar colaborador', () => {
+    test('só o super admin; leva o histórico e o acesso junto', async () => {
+        const id = personId('Bruno')
+        const remove = async (cookies: Record<string, string>) =>
+            (await app.inject({ method: 'DELETE', url: `/api/v1/collaborators/${id}`, cookies })).statusCode
+        expect(await remove(adminSession)).toBe(403)
+        expect(await remove(superSession)).toBe(200)
+        expect(await remove(superSession)).toBe(404)
+        expect(db.select().from(entries).where(eq(entries.collaboratorId, id)).all()).toEqual([])
+        expect(db.select().from(users).where(eq(users.login, 'bruno')).get()).toBeUndefined()
+    })
+})

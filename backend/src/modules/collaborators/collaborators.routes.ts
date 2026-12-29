@@ -2,7 +2,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { errors, idParams, messageResponse } from '../../schemas/common'
-import { adminOnly, authenticate } from '../auth/auth.guard'
+import { adminOnly, authenticate, superAdminOnly } from '../auth/auth.guard'
 import * as CollaboratorsController from './collaborators.controller'
 import { collaboratorList, createCollaboratorSchema, updateCollaboratorSchema } from './collaborators.schema'
 import { AVATAR_MAX_BYTES } from './collaborators.service'
@@ -54,6 +54,21 @@ export async function collaboratorsRoutes(app: FastifyInstance) {
             },
         },
         CollaboratorsController.update,
+    )
+
+    router.delete(
+        '/:id',
+        {
+            onRequest: superAdminOnly,
+            schema: {
+                tags,
+                summary: 'Apaga colaborador e o histórico dele',
+                security,
+                params: idParams,
+                response: { 200: messageResponse, 404: errors[404], ...denied },
+            },
+        },
+        CollaboratorsController.remove,
     )
 
     // a imagem vem crua no corpo (sem multipart); o parser vale só dentro deste plugin

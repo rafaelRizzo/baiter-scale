@@ -12,12 +12,37 @@ const statusFallback: Record<number, string> = {
     502: "Serviço externo indisponível, tente de novo",
 }
 
+// nome de cada campo da API como aparece na tela
+const fieldLabels: Record<string, string> = {
+    name: "Nome",
+    login: "Usuário",
+    password: "Senha",
+    currentPassword: "Senha atual",
+    newPassword: "Nova senha",
+    minutes: "Horas",
+    openingMinutes: "Saldo inicial",
+    date: "Data",
+    startsAt: "Início",
+    endsAt: "Fim",
+    note: "Observação",
+    symbol: "Símbolo",
+    description: "Descrição",
+    color: "Cor",
+    code: "Código",
+}
+
+// o caminho vem como "/minutes" ou "hours.0.endsAt": interessa o último campo conhecido
+const fieldError = ({ path, message }: { path: string; message: string }) => {
+    const field = path.split(/[./]/).findLast((part) => fieldLabels[part])
+    return field ? `${fieldLabels[field]}: ${message}` : message
+}
+
 export const apiError = (err: unknown, fallback: string) => {
     if (!isAxiosError<ApiErrorBody>(err)) return fallback
     if (!err.response) return "Sem conexão com o servidor"
     const { status, data, headers } = err.response
     const first = data?.errors?.[0]
-    const base = first ? `${first.path}: ${first.message}` : (data?.message ?? statusFallback[status] ?? fallback)
+    const base = first ? fieldError(first) : (data?.message ?? statusFallback[status] ?? fallback)
     // x-request-id ajuda o suporte a achar a requisição no log
     const requestId = status >= 500 ? headers["x-request-id"] : null
     return requestId ? `${base} (id ${requestId})` : base
