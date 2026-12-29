@@ -139,7 +139,7 @@ A versão sai sozinha quando um PR é mergeado na `main` ([action](.github/workf
 | `tipo!:` ou `BREAKING CHANGE:` no corpo | mudança que quebra (`v0.1.0` vira `v1.0.0`) |
 | `docs:`, `chore:`, `ci:` e outros | não gera versão |
 
-Ao abrir o PR, a mesma action mostra no resumo da execução a versão prevista. No merge do tipo *squash*, vale o título do commit final.
+Ao abrir o PR, outra action ([testes](.github/workflows/ci.yml)) confere formato, tipos e testes do site e da API. No merge do tipo *squash*, vale o título do commit final.
 
 ## Documentação
 

@@ -1,10 +1,7 @@
 name: Release
 
-# No PR mostra a versão que ele vai gerar. No merge na main cria a tag e o release.
+# No merge na main cria a tag e o release. Os testes do PR ficam em ci.yml.
 on:
-  pull_request:
-    branches:
-      - main
   push:
     branches:
       - main
@@ -85,7 +82,7 @@ jobs:
           echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Criar tag e release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.version.outputs.tag != ''
+        if: github.ref == 'refs/heads/main' && steps.version.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           NEW_TAG: ${{ steps.version.outputs.tag }}
