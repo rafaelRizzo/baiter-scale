@@ -128,6 +128,19 @@ Não precisa de cron nem de ação manual: o app sincroniza **ao subir** e **a c
 
 Detalhes na [arquitetura](docs/arquitetura.md#feriados) e na [decisão 0007](docs/adr/0007-feriados-api-e-lista-fixa.md).
 
+## Versões
+
+A versão sai sozinha quando um PR é mergeado na `main` ([action](.github/workflows/release.yml)), a partir dos títulos dos commits:
+
+| Commit | Versão |
+|---|---|
+| `fix:`, `perf:`, `ui:` | correção (`v0.1.0` vira `v0.1.1`) |
+| `feat:` | novidade (`v0.1.0` vira `v0.2.0`) |
+| `tipo!:` ou `BREAKING CHANGE:` no corpo | mudança que quebra (`v0.1.0` vira `v1.0.0`) |
+| `docs:`, `chore:`, `ci:` e outros | não gera versão |
+
+Ao abrir o PR, a mesma action mostra no resumo da execução a versão prevista. No merge do tipo *squash*, vale o título do commit final.
+
 ## Documentação
 
 [Arquitetura](docs/arquitetura.md) · [Decisões](docs/adr/) · [Glossário](CONTEXT.md)

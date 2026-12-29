@@ -1,0 +1,93 @@
+name: Release
+
+# No PR mostra a versão que ele vai gerar. No merge na main cria a tag e o release.
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Tipo de versão (força, ignora a análise dos commits)"
+        required: false
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+        default: auto
+
+permissions:
+  contents: write
+
+# um release por vez: dois merges seguidos não calculam a mesma tag
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Calcular a versão
+        id: version
+        env:
+          MANUAL_BUMP: ${{ inputs.bump }}
+        run: |
+          LAST_TAG=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n1)
+          RANGE="${LAST_TAG:+${LAST_TAG}..}HEAD"
+
+          BUMP="none"
+          # \x1f separa título e corpo, \x1e separa commits: corpo com várias linhas não desalinha a leitura
+          while IFS= read -r -d $'\x1e' RECORD; do
+            # tformat termina cada entrada com \n, que sobra no começo da próxima
+            RECORD="${RECORD#$'\n'}"
+            SUBJECT="${RECORD%%$'\x1f'*}"
+            BODY="${RECORD#*$'\x1f'}"
+
+            if echo "$BODY" | grep -q "BREAKING CHANGE:" || echo "$SUBJECT" | grep -qE '^[a-z]+(\([^)]+\))?!:'; then
+              BUMP="major"
+            elif [ "$BUMP" != "major" ] && echo "$SUBJECT" | grep -qE '^feat(\([^)]+\))?:'; then
+              BUMP="minor"
+            elif [ "$BUMP" = "none" ] && echo "$SUBJECT" | grep -qE '^(fix|perf|ui)(\([^)]+\))?:'; then
+              BUMP="patch"
+            fi
+          done < <(git log "$RANGE" --pretty=tformat:'%s%x1f%b%x1e')
+
+          if [ -n "$MANUAL_BUMP" ] && [ "$MANUAL_BUMP" != "auto" ]; then
+            BUMP="$MANUAL_BUMP"
+          fi
+
+          VERSION="${LAST_TAG:-v0.0.0}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${VERSION#v}"
+          case "$BUMP" in
+            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+            patch) PATCH=$((PATCH + 1)) ;;
+          esac
+
+          if [ "$BUMP" = "none" ]; then
+            MESSAGE="Sem versão nova: nenhum commit feat, fix, perf, ui ou BREAKING CHANGE desde ${LAST_TAG:-o início}."
+          else
+            echo "tag=v${MAJOR}.${MINOR}.${PATCH}" >> "$GITHUB_OUTPUT"
+            MESSAGE="Próxima versão: v${MAJOR}.${MINOR}.${PATCH} (${BUMP}, anterior: ${LAST_TAG:-nenhuma})."
+          fi
+          echo "$MESSAGE"
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Criar tag e release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$NEW_TAG" --target "$GITHUB_SHA" --title "$NEW_TAG" --generate-notes
