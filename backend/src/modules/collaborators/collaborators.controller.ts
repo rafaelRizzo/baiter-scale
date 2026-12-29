@@ -19,6 +19,11 @@ export const update = withErrorHandling((req, reply) => {
     return reply.send({ success: true, message: 'Colaborador atualizado' })
 })
 
+export const remove = withErrorHandling((req, reply) => {
+    CollaboratorsService.deleteCollaborator(idParams.parse(req.params).id)
+    return reply.send({ success: true, message: 'Colaborador apagado' })
+})
+
 export const uploadAvatar = withErrorHandling((req, reply) => {
     CollaboratorsService.saveAvatar(idParams.parse(req.params).id, req.body)
     return reply.send({ success: true, message: 'Foto salva' })

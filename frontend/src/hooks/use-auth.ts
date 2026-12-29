@@ -9,8 +9,8 @@ export type Role = "super_admin" | "admin" | "collaborator"
 export type AuthUser = { id: string; name: string; login: string; role: Role; collaboratorId: string | null }
 
 export const loginSchema = z.object({
-    login: z.string().trim().min(1, "Informe o usuário"),
-    password: z.string().min(1, "Informe a senha"),
+    login: z.string().trim().min(1, "Informe o usuário").max(60),
+    password: z.string().min(1, "Informe a senha").max(128),
 })
 export type LoginForm = z.infer<typeof loginSchema>
 

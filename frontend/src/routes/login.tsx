@@ -47,7 +47,13 @@ function LoginPage() {
                         <h1 className="text-2xl font-semibold">BAITER scale</h1>
                         <p className="text-muted-foreground text-sm">Entre com o seu usuário</p>
                     </div>
-                    <FormTextField control={form.control} name="login" label="Usuário" autoComplete="username" />
+                    <FormTextField
+                        control={form.control}
+                        name="login"
+                        maxLength={60}
+                        label="Usuário"
+                        autoComplete="username"
+                    />
                     <FormTextField
                         control={form.control}
                         name="password"

@@ -9,6 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { meQueryOptions } from "@/hooks/use-auth"
 import { setSessionExpiredHandler } from "@/lib/api"
 import { routeTree } from "./routeTree.gen"
+import "@/lib/zod-messages"
 
 const router = createRouter({ routeTree, context: { queryClient }, defaultPreload: "intent" })
 

@@ -12,7 +12,7 @@ import { hoursOf, isHoliday } from "@/lib/calendar"
 import { formatDate } from "@/lib/format"
 
 const schema = z
-    .object({ open: z.boolean(), startsAt: z.string(), endsAt: z.string() })
+    .object({ open: z.boolean(), startsAt: z.string().max(5), endsAt: z.string().max(5) })
     .superRefine(({ open, startsAt, endsAt }, ctx) => {
         if (!open) return
         if (!startsAt) ctx.addIssue({ code: "custom", path: ["startsAt"], message: "Informe o início" })

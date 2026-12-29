@@ -11,7 +11,11 @@ import { hoursToMinutes } from "@/lib/format"
 const schema = z.object({
     symbol: z.string().trim().min(1, "Informe o símbolo").max(4, "Máximo de 4 letras"),
     description: z.string().trim().min(1, "Informe a descrição").max(80),
-    hours: z.string().refine((v) => !v.trim() || hoursToMinutes(v) !== null, "Número inválido"),
+    hours: z
+        .string()
+        .max(10)
+        .refine((v) => !v.trim() || hoursToMinutes(v) !== null, "Número inválido")
+        .refine((v) => Math.abs(hoursToMinutes(v) ?? 0) <= 10_000, "Máximo de 166 horas"),
 })
 
 export function TypeDialog({ type, onClose }: { type: EntryType | null; onClose: () => void }) {
@@ -38,11 +42,12 @@ export function TypeDialog({ type, onClose }: { type: EntryType | null; onClose:
                 if (done) onClose()
             })}
         >
-            <FormTextField control={form.control} name="symbol" label="Símbolo" />
-            <FormTextField control={form.control} name="description" label="Descrição" />
+            <FormTextField control={form.control} name="symbol" maxLength={4} label="Símbolo" />
+            <FormTextField control={form.control} name="description" maxLength={80} label="Descrição" />
             <FormTextField
                 control={form.control}
                 name="hours"
+                maxLength={10}
                 label="Horas (vazio = valor digitado no lançamento)"
                 description="Mudar aqui não altera o que já foi lançado."
             />

@@ -13,6 +13,7 @@ type FormTextFieldProps<T extends FieldValues> = {
     inputMode?: "text" | "numeric"
     autoComplete?: string
     disabled?: boolean
+    maxLength?: number
 }
 
 export function FormTextField<T extends FieldValues>({
@@ -25,6 +26,7 @@ export function FormTextField<T extends FieldValues>({
     inputMode,
     autoComplete = "off",
     disabled,
+    maxLength = 128,
 }: FormTextFieldProps<T>) {
     return (
         <Controller
@@ -45,6 +47,7 @@ export function FormTextField<T extends FieldValues>({
                         placeholder={placeholder}
                         autoComplete={autoComplete}
                         disabled={disabled}
+                        maxLength={maxLength}
                         aria-invalid={fieldState.invalid}
                     />
                     {description ? (

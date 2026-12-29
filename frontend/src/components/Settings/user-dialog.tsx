@@ -21,7 +21,7 @@ const buildSchema = (creating: boolean) =>
             .toLowerCase()
             .regex(/^[a-z0-9._-]{3,60}$/, "De 3 a 60 letras sem acento, números, ponto ou traço"),
         role: z.enum(["super_admin", "admin", "collaborator"]),
-        collaboratorId: z.string(),
+        collaboratorId: z.string().max(36),
         password: z
             .string()
             .max(128)
@@ -64,8 +64,8 @@ export function UserDialog({ access, collaborators, onClose }: UserDialogProps) 
                 if (done) onClose()
             })}
         >
-            <FormTextField control={form.control} name="name" label="Nome" />
-            <FormTextField control={form.control} name="login" label="Usuário" />
+            <FormTextField control={form.control} name="name" maxLength={80} label="Nome" />
+            <FormTextField control={form.control} name="login" maxLength={60} label="Usuário" />
             <FormSelectField
                 control={form.control}
                 name="role"

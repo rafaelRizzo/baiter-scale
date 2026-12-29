@@ -1,0 +1,44 @@
+name: Testes
+
+# Só confere o PR: formato, tipos e testes. A versão é criada no merge (release.yml).
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Instalar o Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1"
+
+      # o site vem primeiro: os testes de cache do backend usam o frontend/dist
+      - name: Site
+        working-directory: frontend
+        run: |
+          bun install --frozen-lockfile
+          bunx biome ci src
+          bun run typecheck
+          bun run test
+          bun run build
+
+      - name: API
+        working-directory: backend
+        run: |
+          bun install --frozen-lockfile
+          bunx biome ci src drizzle.config.ts
+          bun run typecheck
+          bun run test

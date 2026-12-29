@@ -18,6 +18,7 @@ export const hoursBodySchema = z.strictObject({
                 .strictObject({ day: z.enum(DAY_KINDS), startsAt: timeSchema, endsAt: timeSchema })
                 .refine((h) => h.startsAt < h.endsAt, 'O fim precisa ser depois do início'),
         )
+        .max(DAY_KINDS.length)
         .refine((list) => new Set(list.map((h) => h.day)).size === list.length, 'Dia repetido'),
 })
 export type HoursBody = z.infer<typeof hoursBodySchema>

@@ -81,10 +81,15 @@ export function AppSidebar() {
                 className="hover:after:bg-muted-foreground/60 focus-visible:after:bg-ring outline-none sm:hidden md:flex"
             />
             <SidebarHeader>
-                <div className="flex items-center gap-2 px-1 py-1 text-sm font-semibold tracking-tight">
+                {/* sr-only e não hidden: recolhida, o link continua com nome */}
+                <Link
+                    to="/"
+                    onClick={() => setOpenMobile(false)}
+                    className="focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-sm font-semibold tracking-tight outline-none focus-visible:ring-2"
+                >
                     <img src="/logo.svg" alt="" className="size-6 shrink-0" />
-                    <span className="truncate group-data-[collapsible=icon]:hidden">BAITER scale</span>
-                </div>
+                    <span className="truncate group-data-[collapsible=icon]:sr-only">BAITER scale</span>
+                </Link>
             </SidebarHeader>
             <SidebarContent>
                 {navGroups.map((group) => {

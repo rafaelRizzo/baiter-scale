@@ -419,3 +419,41 @@ describe.skipIf(!existsSync(assets))('cache do site', () => {
         expect(JSON.parse(gunzipSync(list.rawPayload).toString()).success).toBe(true)
     })
 })
+
+describe('limites de tamanho', () => {
+    test('texto ou lista acima do teto é recusado', async () => {
+        const post = async (url: string, payload: object) =>
+            (await app.inject({ method: 'POST', url, cookies: adminSession, payload })).statusCode
+        const person = { name: 'x'.repeat(81), color: '#000000', openingMinutes: 0 }
+        expect(await post('/api/v1/collaborators', person)).toBe(400)
+        const entry = { collaboratorId: personId('Ana'), date: '2026-12-28', typeId: null, note: 'x'.repeat(501) }
+        expect(await post('/api/v1/entries', entry)).toBe(400)
+        const hour = { day: 'sunday', startsAt: '09:00', endsAt: '12:00' }
+        const hours = { method: 'PUT' as const, url: '/api/v1/settings/hours', cookies: adminSession }
+        expect((await app.inject({ ...hours, payload: { hours: Array(8).fill(hour) } })).statusCode).toBe(400)
+    })
+})
+
+describe('mensagens de erro', () => {
+    test('vêm em português, sem termo técnico', async () => {
+        const payload = { name: 'x'.repeat(81), color: '#000000', openingMinutes: 200_000 }
+        const res = await app.inject({ method: 'POST', url: '/api/v1/collaborators', cookies: adminSession, payload })
+        expect(res.json().errors.map((e: { message: string }) => e.message)).toEqual([
+            'Máximo de 80 caracteres',
+            'Valor alto demais',
+        ])
+    })
+})
+
+describe('apagar colaborador', () => {
+    test('só o super admin; leva o histórico e o acesso junto', async () => {
+        const id = personId('Bruno')
+        const remove = async (cookies: Record<string, string>) =>
+            (await app.inject({ method: 'DELETE', url: `/api/v1/collaborators/${id}`, cookies })).statusCode
+        expect(await remove(adminSession)).toBe(403)
+        expect(await remove(superSession)).toBe(200)
+        expect(await remove(superSession)).toBe(404)
+        expect(db.select().from(entries).where(eq(entries.collaboratorId, id)).all()).toEqual([])
+        expect(db.select().from(users).where(eq(users.login, 'bruno')).get()).toBeUndefined()
+    })
+})
