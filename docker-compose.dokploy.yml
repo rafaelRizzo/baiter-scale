@@ -1,0 +1,28 @@
+# Dokploy: o Traefik dele cuida do domínio e do HTTPS. Arquivo completo, não somar aos outros.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3333"
+      DATABASE_PATH: /app/backend/data/app.db
+      # só há acesso pelo proxy, com HTTPS
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+      LOG_ENABLED: ${LOG_ENABLED:-true}
+      # código da tela de primeiro acesso (8 caracteres ou mais)
+      SETUP_CODE: ${SETUP_CODE:-}
+    expose:
+      - "3333"
+    volumes:
+      - data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3333/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+volumes:
+  data:
+    name: baiter_scale_data

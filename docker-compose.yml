@@ -1,0 +1,29 @@
+name: baiter_scale
+services:
+  app:
+    build: .
+    container_name: baiter_scale_app
+    restart: unless-stopped
+    # todas as variáveis do app ficam aqui; para mudar um valor, use o .env da raiz
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3333"
+      DATABASE_PATH: /app/backend/data/app.db
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      LOG_ENABLED: ${LOG_ENABLED:-true}
+      # código da tela de primeiro acesso (8 caracteres ou mais)
+      SETUP_CODE: ${SETUP_CODE:-}
+    ports:
+      - "3350:3333"
+    volumes:
+      - data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3333/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+volumes:
+  data:
+    name: baiter_scale_data

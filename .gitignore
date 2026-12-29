@@ -1,0 +1,29 @@
+# dependências e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+acessos.txt
+
+# banco e dados pessoais, em qualquer pasta
+/backend/data/
+*.db
+*.db-*
+*.sqlite
+*.xlsx
+seed/
+
+# arquivos locais
+*.log
+.DS_Store
+graphify-out/
+.impeccable/
+.claude/
+docker-compose.override.yml

@@ -1,0 +1,34 @@
+{
+    "name": "baiter-scale-backend",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "dev": "bun src/db/migrate.ts && SETUP_CODE=${SETUP_CODE:-primeiro-acesso} bun --watch src/server.ts",
+        "start": "bun src/db/migrate.ts && HOST=0.0.0.0 NODE_ENV=production bun src/server.ts",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "bun src/db/migrate.ts",
+        "typecheck": "tsc --noEmit",
+        "check": "biome check --write src drizzle.config.ts",
+        "test": "SETUP_CODE=codigo-de-teste LOG_ENABLED=false DATABASE_PATH=:memory: bun test"
+    },
+    "dependencies": {
+        "@fastify/compress": "^9.4.3",
+        "@fastify/cookie": "^11.1.6",
+        "@fastify/helmet": "^13.2.1",
+        "@fastify/rate-limit": "^11.3.1",
+        "@fastify/static": "^11.0.0",
+        "@fastify/swagger": "^9.10.0",
+        "@scalar/fastify-api-reference": "^1.89.0",
+        "drizzle-orm": "^0.45.4",
+        "fastify": "^5.12.10",
+        "fastify-type-provider-zod": "^7.0.0",
+        "pino": "^10.4.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.12",
+        "@types/bun": "^1.5.0",
+        "drizzle-kit": "^0.31.11",
+        "typescript": "^7.1.2"
+    }
+}

@@ -1,0 +1,8 @@
+# dados pessoais
+*.xlsx
+backend/data/
+# gerado
+frontend/src/components/ui/
+frontend/src/routeTree.gen.ts
+backend/drizzle/meta/
+*.svg
