@@ -100,7 +100,9 @@ export const listShifts = (withNotes = false) => {
 }
 
 const requireShift = (id: string) => {
-    if (!db.select().from(shifts).where(eq(shifts.id, id)).get()) throw new AppError('Escala não encontrada', 404)
+    const row = db.select().from(shifts).where(eq(shifts.id, id)).get()
+    if (!row) throw new AppError('Escala não encontrada', 404)
+    return row
 }
 
 export const createShift = (input: ShiftBody) => {
@@ -144,9 +146,28 @@ export const updateShift = (id: string, input: ShiftBody) => {
     }
 }
 
+// as horas ganhas na escala saem junto: crédito de feriado ou por horário. Folga e ajuste manual ficam
 export const deleteShift = (id: string) => {
-    requireShift(id)
-    db.delete(shifts).where(eq(shifts.id, id)).run()
+    const { date, collaboratorId, type } = requireShift(id)
+    db.transaction((tx) => {
+        tx.delete(shifts).where(eq(shifts.id, id)).run()
+        // sobre aviso nunca gera horas
+        if (type === 'on_call') return
+        const holidayTypes = tx
+            .select({ id: entryTypes.id })
+            .from(entryTypes)
+            .where(inArray(entryTypes.symbol, ['FI', 'FM']))
+        tx.delete(entries)
+            .where(
+                and(
+                    eq(entries.date, date),
+                    eq(entries.collaboratorId, collaboratorId),
+                    gt(entries.deltaMinutes, 0),
+                    or(inArray(entries.typeId, holidayTypes), isNotNull(entries.startsAt)),
+                ),
+            )
+            .run()
+    })
 }
 
 export const rotatePublicLink = () => {

@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { buildApp } from '../app'
 import { db } from '../db/client'
 import { runMigrations } from '../db/migrate'
-import { collaborators, entries, shifts, users } from '../db/schema'
+import { collaborators, entries, entryTypes, shifts, users } from '../db/schema'
 import { env } from '../lib/env'
 import { listCollaborators } from '../modules/collaborators/collaborators.service'
 import { entryBodySchema } from '../modules/entries/entries.schema'
@@ -455,5 +455,45 @@ describe('apagar colaborador', () => {
         expect(await remove(superSession)).toBe(404)
         expect(db.select().from(entries).where(eq(entries.collaboratorId, id)).all()).toEqual([])
         expect(db.select().from(users).where(eq(users.login, 'bruno')).get()).toBeUndefined()
+    })
+})
+
+describe('apagar escala', () => {
+    test('leva junto só as horas ganhas por ela', async () => {
+        const date = '2030-05-01'
+        const ana = personId('Ana')
+        const carla = personId('Carla')
+        const typeId = (symbol: string) => db.select().from(entryTypes).where(eq(entryTypes.symbol, symbol)).get()!.id
+        const call = (method: 'POST' | 'DELETE', url: string, payload?: object) =>
+            app.inject({ method, url, cookies: adminSession, payload })
+        const launch = (collaboratorId: string, symbol: string, extra: object = {}) =>
+            call('POST', '/api/v1/entries', { collaboratorId, date, typeId: typeId(symbol), ...extra })
+        const remove = async (type: string) => {
+            await call('POST', '/api/v1/shifts', {
+                date,
+                type,
+                collaboratorId: ana,
+                startsAt: '08:00',
+                endsAt: '09:00',
+            })
+            const { id } = db.select().from(shifts).where(eq(shifts.date, date)).get()!
+            expect((await call('DELETE', `/api/v1/shifts/${id}`)).statusCode).toBe(200)
+        }
+        const left = () => db.select().from(entries).where(eq(entries.date, date)).all()
+
+        await launch(ana, 'FI')
+        await launch(ana, 'S', { minutes: 60, startsAt: '08:00', endsAt: '09:00' })
+        await launch(ana, 'S', { minutes: 30, note: 'ajuste' })
+        await launch(ana, 'M')
+        await launch(carla, 'FI')
+
+        await remove('on_call')
+        expect(left()).toHaveLength(5)
+        await remove('holiday')
+        expect(left().map((e) => [e.collaboratorId, e.deltaMinutes])).toEqual([
+            [ana, 30],
+            [ana, -240],
+            [carla, 720],
+        ])
     })
 })

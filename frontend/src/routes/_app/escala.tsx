@@ -246,7 +246,7 @@ function ShiftsPage() {
                 open={!!deleting}
                 onOpenChange={(open) => !open && setDeleting(null)}
                 title="Apagar escala?"
-                description={`${deleting ? `${nameOf(deleting.collaboratorId)} em ${formatDate(deleting.date)}. ` : ""}Os lançamentos do extrato não são apagados.`}
+                description={`${deleting ? `${nameOf(deleting.collaboratorId)} em ${formatDate(deleting.date)}. ` : ""}${deleting?.type === "on_call" ? "O banco de horas não muda." : "As horas ganhas nesse dia (feriado ou por horário) saem do extrato e o saldo é recalculado."}`}
                 onConfirm={() => save("delete", `/shifts/${deleting?.id}`, undefined, "Escala apagada")}
             />
         </>
